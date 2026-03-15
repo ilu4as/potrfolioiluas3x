@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iluass — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#c9a96e;
+  --gold2:#e8c99a;
+  --glow:rgba(201,169,110,.15);
+  --text:#f0ead8;
+  --muted:#7a6e5e;
+  --border:rgba(201,169,110,.1);
+  --bg:#05050a;
+  --card:rgba(8,8,14,.7);
+}
+html{scroll-behavior:auto}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Mono',monospace;
+  font-weight:300;
+  overflow-x:hidden;
+  cursor:none;
+}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:#05050a}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:2px}
+
+/* CURSOR */
+#cur{width:8px;height:8px;background:var(--gold);border-radius:50%;position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-50%);transition:width .2s,height .2s;mix-blend-mode:difference}
+#cur2{width:26px;height:26px;border:1px solid rgba(201,169,110,.45);border-radius:50%;position:fixed;z-index:9998;pointer-events:none;transform:translate(-50%,-50%)}
+
+/* LOCAL VIDEO BG */
+#yt-bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:#05050a}
+#bg-video{
+  position:absolute;top:50%;left:50%;
+  width:100vw;height:56.25vw;
+  min-height:100vh;min-width:177.78vh;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+  object-fit:cover;
+}
+
+/* Fallback gradient shown before video loads */
+#yt-fallback{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at 30% 60%,rgba(28,38,18,.95) 0%,transparent 55%),
+             radial-gradient(ellipse at 75% 25%,rgba(18,28,12,.9) 0%,transparent 50%),
+             linear-gradient(135deg,#050805 0%,#080f0a 60%,#05080a 100%);
+  transition:opacity 1.8s ease;
+}
+#yt-fallback.gone{opacity:0;pointer-events:none}
+
+/* OVERLAYS */
+.ov-dark{position:fixed;inset:0;z-index:1;
+  background:linear-gradient(180deg,rgba(5,5,10,.93) 0%,rgba(5,5,10,.50) 22%,rgba(5,5,10,.46) 68%,rgba(5,5,10,.95) 100%),
+             linear-gradient(90deg,rgba(5,5,10,.88) 0%,rgba(5,5,10,.12) 32%,rgba(5,5,10,.12) 68%,rgba(5,5,10,.88) 100%);
+  pointer-events:none}
+.ov-vign{position:fixed;inset:0;z-index:2;background:radial-gradient(ellipse at center,transparent 32%,rgba(5,5,10,.72) 100%);pointer-events:none}
+.ov-grain{position:fixed;inset:0;z-index:3;opacity:.042;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px;animation:grain .4s steps(1) infinite}
+@keyframes grain{0%{background-position:0 0}25%{background-position:-40px 20px}50%{background-position:15px -30px}75%{background-position:-25px 35px}}
+
+/* NOTES */
+#notes{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.note{position:absolute;bottom:-30px;color:var(--gold);opacity:0;animation:floatNote linear infinite;text-shadow:0 0 8px rgba(201,169,110,.7)}
+@keyframes floatNote{0%{opacity:0;transform:translateY(0) rotate(-8deg)}12%{opacity:.65}85%{opacity:.35}100%{opacity:0;transform:translateY(-105vh) rotate(18deg)}}
+
+/* SOUND TOGGLE BUTTON */
+#sound-btn{
+  position:fixed;bottom:28px;right:28px;z-index:500;
+  width:48px;height:48px;border-radius:50%;
+  background:rgba(5,5,10,.75);backdrop-filter:blur(16px);
+  border:1px solid rgba(201,169,110,.35);
+  color:var(--gold);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .25s;
+  box-shadow:0 4px 24px rgba(0,0,0,.4);
+}
+#sound-btn:hover{background:rgba(201,169,110,.12);border-color:var(--gold);transform:scale(1.08)}
+#sound-btn svg{width:20px;height:20px;pointer-events:none}
+/* pulsing ring when sound is ON */
+#sound-btn.on::after{
+  content:'';position:absolute;inset:-6px;border-radius:50%;
+  border:1px solid rgba(201,169,110,.3);
+  animation:soundRing 1.8s ease-out infinite;
+}
+@keyframes soundRing{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.5);opacity:0}}
+
+/* PAGE */
+.page{position:relative;z-index:10;min-height:100vh}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;justify-content:space-between;align-items:center;padding:24px 60px;background:rgba(5,5,10,.6);backdrop-filter:blur(28px);border-bottom:1px solid var(--border)}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.18em;color:var(--gold);text-decoration:none}
+.nav-links{display:flex;gap:36px;list-style:none}
+.nav-links a{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--gold)}
+.nav-socials{display:flex;gap:10px}
+.nsoc{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-decoration:none;border:1px solid var(--border);border-radius:2px;padding:8px 16px;display:flex;align-items:center;gap:7px;transition:all .2s}
+.nsoc:hover{color:var(--gold);border-color:rgba(201,169,110,.4);background:var(--glow)}
+.nsoc svg{width:13px;height:13px;flex-shrink:0}
+
+/* HERO */
+#hero{min-height:100vh;display:grid;grid-template-columns:1fr 460px;align-items:center;gap:0;padding:120px 60px 80px;position:relative}
+.hero-left{padding-right:48px}
+.eyebrow{display:flex;align-items:center;gap:12px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:28px;opacity:0;animation:fadeUp .8s .15s ease forwards}
+.eyebrow-bar{width:36px;height:1px;background:var(--gold)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.55)}}
+h1{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(60px,7.5vw,106px);line-height:.9;letter-spacing:-.025em;margin-bottom:32px;opacity:0;animation:fadeUp .9s .3s ease forwards}
+h1 .n1{color:var(--text);display:block}
+h1 .n2{font-style:italic;font-weight:600;display:block;color:transparent;-webkit-text-stroke:1.2px var(--gold)}
+.tagline{font-size:13px;color:var(--muted);line-height:2;max-width:420px;margin-bottom:48px;opacity:0;animation:fadeUp .9s .45s ease forwards}
+.tagline em{color:var(--gold2);font-style:normal}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap;opacity:0;animation:fadeUp .9s .6s ease forwards}
+.btn-g{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#05050a;border:none;border-radius:2px;padding:15px 34px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;cursor:none;text-decoration:none;display:inline-block;transition:transform .2s,box-shadow .2s;font-weight:400}
+.btn-g:hover{transform:translateY(-2px);box-shadow:0 10px 38px rgba(201,169,110,.28)}
+.btn-o{background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:2px;padding:15px 34px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;cursor:none;text-decoration:none;display:inline-block;transition:all .2s}
+.btn-o:hover{border-color:rgba(201,169,110,.38);color:var(--gold);background:var(--glow)}
+.scroll-hint{position:absolute;bottom:36px;left:60px;display:flex;align-items:center;gap:12px;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);opacity:0;animation:fadeUp .8s .9s ease forwards}
+.sh-line{width:44px;height:1px;background:var(--muted);position:relative;overflow:hidden}
+.sh-line::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:1px;background:var(--gold);animation:shLine 2.4s ease-in-out infinite}
+@keyframes shLine{0%{left:-100%}100%{left:120%}}
+
+/* LOFI VIBES CARD */
+.lofi-card{
+  position:relative;
+  opacity:0;animation:fadeUp 1s .35s ease forwards;
+  display:flex;flex-direction:column;gap:20px;
+  justify-content:center;
+}
+/* Vinyl record */
+.vinyl-wrap{
+  position:relative;width:240px;height:240px;
+  margin:0 auto;
+}
+.vinyl{
+  width:240px;height:240px;border-radius:50%;
+  background:
+    radial-gradient(circle at 50% 50%, #1a1208 0%, #1a1208 12%,
+      transparent 12%, transparent 14%,
+      #120e06 14%, #120e06 18%,
+      transparent 18%, transparent 20%,
+      #0e0a04 20%, #0e0a04 28%,
+      transparent 28%, transparent 30%,
+      #120e06 30%, #120e06 40%,
+      transparent 40%, transparent 42%,
+      #0e0a04 42%, #0e0a04 55%,
+      transparent 55%, transparent 57%,
+      #120e06 57%, #120e06 72%,
+      transparent 72%, transparent 74%,
+      #0e0a04 74%, #0e0a04 88%,
+      transparent 88%, transparent 90%,
+      #120e06 90%, #120e06 100%),
+    conic-gradient(from 0deg,
+      #0d0a05, #1a1408, #100c06, #1e1a0a,
+      #0d0a05, #1a1408, #100c06, #1e1a0a,
+      #0d0a05, #1a1408, #100c06, #1e1a0a,
+      #0d0a05, #1a1408, #100c06, #1e1a0a);
+  animation:spin 4s linear infinite;
+  box-shadow:0 0 40px rgba(201,169,110,.12), 0 0 80px rgba(0,0,0,.6);
+  position:relative;
+}
+.vinyl-label{
+  position:absolute;top:50%;left:50%;
+  width:80px;height:80px;border-radius:50%;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle, #2a1e08 0%, #1a1206 60%, #120e04 100%);
+  border:1px solid rgba(201,169,110,.3);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;z-index:2;
+}
+.vinyl-label-title{font-size:7px;letter-spacing:.1em;color:var(--gold);text-transform:uppercase;text-align:center;line-height:1.3}
+.vinyl-label-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);opacity:.8}
+.vinyl-shine{
+  position:absolute;top:10%;left:15%;
+  width:30%;height:25%;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(255,255,255,.06) 0%,transparent 70%);
+  pointer-events:none;
+}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+/* Waveform bars */
+.waveform{
+  display:flex;align-items:center;justify-content:center;
+  gap:3px;height:48px;
+  padding:0 8px;
+}
+.wbar{
+  width:3px;border-radius:2px;
+  background:var(--gold);
+  opacity:.7;
+  animation:wave linear infinite;
+  transform-origin:bottom;
+}
+@keyframes wave{
+  0%,100%{transform:scaleY(.2)}
+  50%{transform:scaleY(1)}
+}
+
+/* Now playing info */
+.np-row{
+  display:flex;align-items:center;gap:14px;
+  background:rgba(5,5,10,.6);backdrop-filter:blur(16px);
+  border:1px solid var(--border);border-radius:2px;
+  padding:14px 18px;
+}
+.np-disc{
+  width:36px;height:36px;border-radius:50%;flex-shrink:0;
+  background:radial-gradient(circle,#2a1e08,#0d0a05);
+  border:1px solid rgba(201,169,110,.2);
+  display:flex;align-items:center;justify-content:center;
+  animation:spin 3s linear infinite;
+}
+.np-disc::after{content:'';width:6px;height:6px;border-radius:50%;background:rgba(201,169,110,.6)}
+.np-info{flex:1;min-width:0}
+.np-title{font-size:12px;color:var(--text);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-artist{font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:.06em}
+.np-live{display:flex;align-items:center;gap:5px;font-size:9px;color:var(--gold);letter-spacing:.12em;text-transform:uppercase}
+.np-live .bd{width:5px;height:5px;border-radius:50%;background:var(--gold);animation:pulse 1.5s infinite}
+
+/* Stats row */
+.stats-row{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;background:var(--border);
+  border:1px solid var(--border);
+}
+.stat-cell{
+  background:rgba(5,5,10,.65);backdrop-filter:blur(10px);
+  padding:16px 12px;text-align:center;
+}
+.stat-val{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--gold);letter-spacing:.05em;line-height:1;display:block}
+.stat-lbl{font-size:9px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;margin-top:4px;display:block}
+
+/* DIVIDER */
+hr.div{border:none;border-top:1px solid var(--border);margin:0 60px}
+
+/* ABOUT */
+#about{padding:110px 60px;display:grid;grid-template-columns:160px 1fr;gap:72px;align-items:start}
+.big-num{font-family:'Bebas Neue',sans-serif;font-size:90px;color:rgba(201,169,110,.05);line-height:1;user-select:none;position:sticky;top:130px}
+.sec-label{font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:22px;display:flex;align-items:center;gap:10px}
+.sec-label::before{content:'';width:22px;height:1px;background:var(--gold)}
+h2.about-h{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(30px,3.8vw,50px);line-height:1.12;letter-spacing:-.01em;margin-bottom:26px}
+h2.about-h em{font-style:italic;font-weight:600;color:var(--gold)}
+.about-copy{font-size:12.5px;color:var(--muted);line-height:1.95;max-width:540px}
+.about-copy p+p{margin-top:16px}
+.about-copy a{color:var(--gold2);text-decoration:none;border-bottom:1px solid rgba(232,201,154,.25);transition:border-color .2s}
+.about-copy a:hover{border-color:var(--gold2)}
+.skills{display:flex;flex-wrap:wrap;gap:8px;margin-top:32px}
+.sk{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);border-radius:2px;padding:6px 13px;transition:all .2s;cursor:default}
+.sk:hover{border-color:rgba(201,169,110,.35);color:var(--gold);background:var(--glow)}
+
+/* PROJECTS */
+#projects{padding:0 60px 110px}
+.proj-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:44px}
+.proj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border)}
+.pc{background:var(--card);backdrop-filter:blur(12px);padding:34px 28px 28px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:14px;transition:background .3s;position:relative;overflow:hidden}
+.pc::before{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold2));transform:scaleX(0);transform-origin:left;transition:transform .4s ease}
+.pc:hover{background:rgba(201,169,110,.04)}
+.pc:hover::before{transform:scaleX(1)}
+.pc-num{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:rgba(201,169,110,.25)}
+.pc-ico{font-size:26px;opacity:.65;transition:transform .3s;display:block}
+.pc:hover .pc-ico{transform:scale(1.12)}
+.pc-name{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:600;color:var(--text);line-height:1.2}
+.pc-desc{font-size:11.5px;color:var(--muted);line-height:1.85;flex:1}
+.pc-link{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:7px;margin-top:6px;transition:gap .22s}
+.pc:hover .pc-link{gap:13px}
+.pc.feat{grid-column:span 2;flex-direction:row;gap:28px;align-items:center}
+.feat-content{flex:1;display:flex;flex-direction:column;gap:13px}
+.feat-visual{width:190px;height:150px;flex-shrink:0;border:1px solid var(--border);border-radius:2px;background:rgba(201,169,110,.04);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:44px;color:rgba(201,169,110,.18);letter-spacing:.1em}
+
+/* CONNECT */
+#connect{padding:80px 60px 110px;display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+.connect-h{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(38px,5vw,66px);line-height:1.0;letter-spacing:-.025em}
+.connect-h em{font-style:italic;font-weight:600;color:var(--gold)}
+.connect-sub{font-size:12px;color:var(--muted);margin-top:18px;line-height:1.85;max-width:330px}
+.soc-stack{display:flex;flex-direction:column;gap:11px}
+.soc{background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:2px;padding:20px 24px;display:flex;align-items:center;gap:18px;text-decoration:none;color:inherit;transition:all .25s;position:relative;overflow:hidden}
+.soc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--gold);transform:scaleY(0);transform-origin:bottom;transition:transform .3s}
+.soc:hover{border-color:rgba(201,169,110,.28);background:rgba(201,169,110,.04);transform:translateX(5px)}
+.soc:hover::before{transform:scaleY(1)}
+.soc-ico{width:40px;height:40px;border-radius:2px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(201,169,110,.05)}
+.soc-ico svg{width:18px;height:18px}
+.soc-info{flex:1}
+.soc-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px}
+.soc-handle{font-size:10px;color:var(--muted);letter-spacing:.05em}
+.soc-arr{font-size:14px;color:var(--muted);transition:color .2s,transform .2s}
+.soc:hover .soc-arr{color:var(--gold);transform:translate(3px,-3px)}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:28px 60px;display:flex;justify-content:space-between;align-items:center;background:rgba(5,5,10,.65);backdrop-filter:blur(20px)}
+.f-logo{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--gold);letter-spacing:.15em}
+.f-copy{font-size:9px;color:var(--muted);letter-spacing:.1em}
+.f-links{display:flex;gap:18px}
+.f-links a{font-size:9px;color:var(--muted);text-decoration:none;letter-spacing:.1em;transition:color .2s}
+.f-links a:hover{color:var(--gold)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .85s ease,transform .85s ease}
+.reveal.vis{opacity:1;transform:translateY(0)}
+
+/* MOBILE */
+@media(max-width:860px){
+  nav{padding:18px 22px}
+  .nav-links{display:none}
+  #hero{grid-template-columns:1fr;padding:100px 22px 70px}
+  .girl-panel{height:340px;margin-top:36px}
+  hr.div{margin:0 22px}
+  #about{grid-template-columns:1fr;padding:80px 22px;gap:22px}
+  .big-num{display:none}
+  #projects{padding:0 22px 80px}
+  .proj-grid{grid-template-columns:1fr}
+  .pc.feat{grid-column:span 1;flex-direction:column}
+  .feat-visual{width:100%;height:110px}
+  #connect{grid-template-columns:1fr;padding:60px 22px 80px;gap:36px}
+  footer{padding:22px;flex-direction:column;gap:10px;text-align:center}
+  .scroll-hint{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- LOCAL VIDEO BACKGROUND -->
+<div id="yt-bg">
+  <video id="bg-video" autoplay muted loop playsinline>
+    <source src="One Direction - Night Changes.mp4" type="video/mp4">
+  </video>
+  <div id="yt-fallback"></div>
+</div>
+
+<div class="ov-dark"></div>
+<div class="ov-vign"></div>
+<div class="ov-grain"></div>
+<div id="notes"></div>
+
+<!-- Sound toggle button -->
+<button id="sound-btn" title="Toggle sound" aria-label="Toggle sound">
+  <!-- Muted icon (shown by default) -->
+  <svg id="icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+    <line x1="23" y1="9" x2="17" y2="15"/>
+    <line x1="17" y1="9" x2="23" y2="15"/>
+  </svg>
+  <!-- Sound on icon (hidden by default) -->
+  <svg id="icon-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+  </svg>
+</button>
+
+<div class="page">
+
+<nav>
+  <a href="#" class="logo">ILUASS</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#connect">Connect</a></li>
+  </ul>
+  <div class="nav-socials">
+    <a href="https://www.instagram.com/iluas262" target="_blank" class="nsoc">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+      @iluas262
+    </a>
+    <a href="https://github.com/ilu4as" target="_blank" class="nsoc">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+      ilu4as
+    </a>
+  </div>
+</nav>
+
+<section id="hero">
+  <div class="hero-left">
+    <div class="eyebrow"><div class="eyebrow-bar"></div><div class="live-dot"></div>Open to opportunities</div>
+    <h1><span class="n1">Iluass</span><span class="n2">Portfolio.</span></h1>
+    <p class="tagline">Building digital experiences with <em>clean code</em> and bold vision.<br>Passionate about open source, elegant interfaces, and things that matter.</p>
+    <div class="cta-row">
+      <a href="#projects" class="btn-g">View My Work</a>
+      <a href="#connect" class="btn-o">Get in Touch</a>
+    </div>
+  </div>
+
+  <!-- LOFI VIBES CARD -->
+  <div class="lofi-card">
+
+    <!-- Spinning vinyl -->
+    <div class="vinyl-wrap">
+      <div class="vinyl">
+        <div class="vinyl-shine"></div>
+      </div>
+      <div class="vinyl-label">
+        <div class="vinyl-label-dot"></div>
+        <div class="vinyl-label-title">Night<br>Changes</div>
+      </div>
+    </div>
+
+    <!-- Waveform -->
+    <div class="waveform" id="waveform"></div>
+
+    <!-- Now playing -->
+    <div class="np-row">
+      <div class="np-disc"></div>
+      <div class="np-info">
+        <div class="np-title">Night Changes</div>
+        <div class="np-artist">One Direction</div>
+      </div>
+      <div class="np-live">
+        <div class="bd"></div>
+        Live
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-cell">
+        <span class="stat-val">∞</span>
+        <span class="stat-lbl">Replays</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-val" id="bpm-val">87</span>
+        <span class="stat-lbl">BPM</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-val">24/7</span>
+        <span class="stat-lbl">Vibing</span>
+      </div>
+    </div>
+
+  </div>
+  <div class="scroll-hint"><div class="sh-line"></div>Scroll to explore</div>
+</section>
+
+<hr class="div"/>
+
+<section id="about">
+  <div class="big-num">01</div>
+  <div class="reveal">
+    <div class="sec-label">About Me</div>
+    <h2 class="about-h">Developer by day,<br><em>creator by nature</em></h2>
+    <div class="about-copy">
+      <p>Hey — I'm <strong>Iluass</strong>, a developer passionate about crafting digital experiences that feel just right. I live at the intersection of clean code and bold ideas.</p>
+      <p>Find my work on <a href="https://github.com/ilu4as" target="_blank">GitHub</a> and my daily life on <a href="https://www.instagram.com/iluas262" target="_blank">Instagram</a>. Always open to interesting projects and good conversations.</p>
+    </div>
+    <div class="skills">
+      <span class="sk">JavaScript</span><span class="sk">HTML & CSS</span><span class="sk">React</span>
+      <span class="sk">Node.js</span><span class="sk">Python</span><span class="sk">Git</span>
+      <span class="sk">UI Design</span><span class="sk">Open Source</span>
+    </div>
+  </div>
+</section>
+
+<hr class="div"/>
+
+<section id="projects">
+  <div class="proj-header">
+    <div class="sec-label" style="margin-bottom:0">Selected Work</div>
+    <a href="https://github.com/ilu4as" target="_blank" class="btn-o" style="font-size:9px;padding:10px 20px">All Repos →</a>
+  </div>
+  <div class="proj-grid">
+    <a href="https://github.com/ilu4as" target="_blank" class="pc feat">
+      <div class="feat-content">
+        <div class="pc-num">001 — Featured</div>
+        <div class="pc-name">Main Repository</div>
+        <p class="pc-desc">Flagship project showcasing clean architecture, modern tooling, and thoughtful implementation. Built with care, documented with love.</p>
+        <div class="pc-link">Explore on GitHub →</div>
+      </div>
+      <div class="feat-visual">&#60;/&#62;</div>
+    </a>
+    <a href="https://github.com/ilu4as" target="_blank" class="pc">
+      <div class="pc-num">002</div><span class="pc-ico">⚡</span>
+      <div class="pc-name">Web Experiment</div>
+      <p class="pc-desc">Creative coding pushing the limits of what's possible in the browser with pure web technologies.</p>
+      <div class="pc-link">View Code →</div>
+    </a>
+    <a href="https://github.com/ilu4as" target="_blank" class="pc">
+      <div class="pc-num">003</div><span class="pc-ico">🛠</span>
+      <div class="pc-name">Open Source Tool</div>
+      <p class="pc-desc">Contributing back to the community. Reusable utilities built for developers, by a developer.</p>
+      <div class="pc-link">View Code →</div>
+    </a>
+    <a href="https://github.com/ilu4as" target="_blank" class="pc">
+      <div class="pc-num">004</div><span class="pc-ico">🎨</span>
+      <div class="pc-name">Creative Interface</div>
+      <p class="pc-desc">Where design meets engineering. Interfaces crafted with obsessive attention to motion and feel.</p>
+      <div class="pc-link">View Code →</div>
+    </a>
+  </div>
+</section>
+
+<hr class="div"/>
+
+<section id="connect">
+  <div class="reveal">
+    <div class="sec-label">Connect</div>
+    <h2 class="connect-h">Let's build<br>something <em>great</em><br>together.</h2>
+    <p class="connect-sub">Always open to collaboration, cool projects, or just a good conversation.</p>
+  </div>
+  <div class="soc-stack reveal">
+    <a href="https://www.instagram.com/iluas262" target="_blank" class="soc">
+      <div class="soc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></div>
+      <div class="soc-info"><div class="soc-name">Instagram</div><div class="soc-handle">@iluas262</div></div>
+      <div class="soc-arr">↗</div>
+    </a>
+    <a href="https://github.com/ilu4as" target="_blank" class="soc">
+      <div class="soc-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg></div>
+      <div class="soc-info"><div class="soc-name">GitHub</div><div class="soc-handle">github.com/ilu4as</div></div>
+      <div class="soc-arr">↗</div>
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="f-logo">ILUASS</div>
+  <div class="f-copy">© 2025 — Crafted with focus & lofi beats</div>
+  <div class="f-links">
+    <a href="https://www.instagram.com/iluas262" target="_blank">Instagram</a>
+    <a href="https://github.com/ilu4as" target="_blank">GitHub</a>
+  </div>
+</footer>
+
+</div>
+
+<!-- Local video + sound toggle -->
+<script>
+var vid=document.getElementById('bg-video');
+var fb=document.getElementById('yt-fallback');
+var soundBtn=document.getElementById('sound-btn');
+var iconMuted=document.getElementById('icon-muted');
+var iconSound=document.getElementById('icon-sound');
+var isMuted=true;
+
+if(vid){
+  vid.addEventListener('canplay',function(){
+    setTimeout(function(){if(fb)fb.classList.add('gone');},600);
+  });
+  setTimeout(function(){if(fb)fb.classList.add('gone');},3000);
+  vid.play().catch(function(){
+    document.addEventListener('click',function(){vid.play();},{once:true});
+  });
+}
+
+if(soundBtn){
+  soundBtn.addEventListener('click',function(){
+    isMuted=!isMuted;
+    vid.muted=isMuted;
+    if(isMuted){
+      iconMuted.style.display='block';
+      iconSound.style.display='none';
+      soundBtn.classList.remove('on');
+    } else {
+      iconMuted.style.display='none';
+      iconSound.style.display='block';
+      soundBtn.classList.add('on');
+      if(vid.paused) vid.play();
+    }
+  });
+}
+
+// Waveform bars
+var wf=document.getElementById('waveform');
+if(wf){
+  var barCount=38;
+  for(var b=0;b<barCount;b++){
+    var bar=document.createElement('div');
+    bar.className='wbar';
+    var minH=8,maxH=44;
+    var h=minH+Math.random()*(maxH-minH);
+    bar.style.height=h+'px';
+    var dur=(0.4+Math.random()*0.8).toFixed(2)+'s';
+    var delay=(Math.random()*0.6).toFixed(2)+'s';
+    bar.style.animationDuration=dur;
+    bar.style.animationDelay=delay;
+    bar.style.opacity=(0.4+Math.random()*0.5).toFixed(2);
+    wf.appendChild(bar);
+  }
+}
+var cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+var mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;cur2.style.left=rx+'px';cur2.style.top=ry+'px';requestAnimationFrame(loop);})();
+document.querySelectorAll('a,button').forEach(function(el){
+  el.addEventListener('mouseenter',function(){cur.style.width='14px';cur.style.height='14px';cur2.style.transform='translate(-50%,-50%) scale(1.5)';});
+  el.addEventListener('mouseleave',function(){cur.style.width='8px';cur.style.height='8px';cur2.style.transform='translate(-50%,-50%) scale(1)';});
+});
+
+// Scroll reveal
+new IntersectionObserver(function(e){e.forEach(function(i){if(i.isIntersecting)i.target.classList.add('vis');});},{threshold:.14})
+  .observe&&document.querySelectorAll('.reveal').forEach(function(r){
+    new IntersectionObserver(function(e){e.forEach(function(i){if(i.isIntersecting)i.target.classList.add('vis');});},{threshold:.14}).observe(r);
+  });
+
+// Floating music notes
+var syms=['♪','♫','♬','♩'],nc=document.getElementById('notes');
+function mkNote(){
+  var n=document.createElement('div');
+  n.className='note';n.textContent=syms[Math.floor(Math.random()*syms.length)];
+  n.style.left=(Math.random()*96)+'vw';
+  var d=7+Math.random()*7;
+  n.style.animationDuration=d+'s';n.style.fontSize=(11+Math.random()*9)+'px';
+  nc.appendChild(n);setTimeout(function(){n.remove();},d*1000+300);
+}
+setInterval(mkNote,1400);
+for(var i=0;i<5;i++)setTimeout(mkNote,i*500);
+
+// ── SMOOTH SLOW SCROLL ──
+// Intercept wheel/touch and lerp the scroll position for a buttery slow feel
+(function(){
+  var current=0;       // current rendered scroll position
+  var target=0;        // where we want to be
+  var ease=0.055;      // lower = slower / smoother (0.04–0.08 is a good range)
+  var running=false;
+  var docH=0;
+  var winH=0;
+  var userScrolling=false; // flag so auto-scroll yields to the user
+
+  function getMaxScroll(){
+    return Math.max(0, document.body.scrollHeight - window.innerHeight);
+  }
+
+  // Prevent native scroll
+  document.documentElement.style.overflow='hidden';
+  document.body.style.overflow='hidden';
+
+  // Wheel
+  window.addEventListener('wheel',function(e){
+    e.preventDefault();
+    userScrolling=true;
+    clearTimeout(window._userScrollTimer);
+    window._userScrollTimer=setTimeout(function(){userScrolling=false;},2200);
+    target+=e.deltaY*0.7; // 0.7 multiplier slows wheel sensitivity
+    target=Math.max(0,Math.min(target,getMaxScroll()));
+  },{passive:false});
+
+  // Touch
+  var touchY=0;
+  window.addEventListener('touchstart',function(e){touchY=e.touches[0].clientY;},{passive:true});
+  window.addEventListener('touchmove',function(e){
+    e.preventDefault();
+    userScrolling=true;
+    clearTimeout(window._userScrollTimer);
+    window._userScrollTimer=setTimeout(function(){userScrolling=false;},2200);
+    var dy=touchY-e.touches[0].clientY;
+    touchY=e.touches[0].clientY;
+    target+=dy*0.9;
+    target=Math.max(0,Math.min(target,getMaxScroll()));
+  },{passive:false});
+
+  // RAF loop — lerp current toward target
+  function tick(){
+    var diff=target-current;
+    if(Math.abs(diff)>0.3){
+      current+=diff*ease;
+      window.scrollTo(0,current);
+    } else {
+      current=target;
+      window.scrollTo(0,current);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // ── AUTO-SCROLL ──
+  // After 3 s of inactivity, slowly drift down the page, then back to top
+  var autoSpeed=0.45;   // px per frame — very slow drift
+  var autoDir=1;        // 1 = down, -1 = up
+  var autoActive=false;
+  var autoTimer=null;
+
+  function startAutoScroll(){
+    autoActive=true;
+  }
+  function stopAutoScroll(){
+    autoActive=false;
+    clearTimeout(autoTimer);
+    autoTimer=setTimeout(startAutoScroll,3000);
+  }
+
+  // Auto-scroll tick runs independently
+  (function autoTick(){
+    if(autoActive&&!userScrolling){
+      var max=getMaxScroll();
+      target+=autoSpeed*autoDir;
+      if(target>=max){ target=max; autoDir=-1; }
+      if(target<=0)  { target=0;   autoDir=1;  }
+    }
+    requestAnimationFrame(autoTick);
+  })();
+
+  // Start auto-scroll after 3 s on load
+  autoTimer=setTimeout(startAutoScroll,3000);
+
+  // Pause auto-scroll while user interacts
+  ['wheel','touchmove','keydown'].forEach(function(ev){
+    window.addEventListener(ev,stopAutoScroll,{passive:true});
+  });
+
+  // Also sync anchor-link clicks (nav links) with smooth target
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      var id=a.getAttribute('href').slice(1);
+      var el=document.getElementById(id);
+      if(el){
+        e.preventDefault();
+        userScrolling=true;
+        clearTimeout(window._userScrollTimer);
+        window._userScrollTimer=setTimeout(function(){userScrolling=false;},1800);
+        target=Math.max(0,Math.min(el.getBoundingClientRect().top+current, getMaxScroll()));
+        stopAutoScroll();
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
